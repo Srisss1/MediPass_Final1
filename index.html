@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://*.workers.dev https://dev-enkowt8ngik4ep64.us.auth0.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediPass | ClearPass Student Portal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8b0000">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--red:#8b0000;--bg:#f6f4f4;--card:#fff;--ink:#1b1b1f;--mute:#6b6b73;--ok:#0a7a3d;--warn:#b26a00;--bad:#b00020}
+@media(prefers-color-scheme:dark){:root{--bg:#161214;--card:#221c1f;--ink:#f2eeee;--mute:#a9a1a4}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:70px}
+header{background:var(--red);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:1.05rem;margin:0;flex:1}header small{display:block;font-weight:400;opacity:.8;font-size:.72rem}
+.pill{font-size:.72rem;padding:4px 10px;border-radius:99px;background:#ffffff26}
+.pill.off{background:#ffd54f;color:#3a2a00}
+#banner{display:none;background:#fff3cd;color:#5c4400;padding:10px 16px;font-size:.85rem;border-bottom:1px solid #e6cf84}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.card h2{font-size:.95rem;margin:0 0 10px}
+.steps{display:flex;justify-content:space-between;font-size:.68rem;color:var(--mute);text-align:center}
+.steps div{flex:1}.steps b{display:block;width:26px;height:26px;line-height:26px;border-radius:50%;margin:0 auto 4px;background:#ddd;color:#555}
+.steps .on b{background:var(--red);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;padding:10px;border-radius:10px;background:var(--bg)}.stat b{font-size:1.3rem;display:block}
+.doc{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #8882}.doc:first-of-type{border-top:0}
+.doc div{flex:1;font-size:.9rem}.doc small{color:var(--mute);display:block}
+.tag{font-size:.7rem;padding:3px 9px;border-radius:99px;font-weight:600}
+.Rejected{background:#fde0e4;color:var(--bad)}.Approved{background:#d6f5e3;color:var(--ok)}.Review{background:#fff0cc;color:var(--warn)}.Missing{background:#8882;color:var(--mute)}
+button,.btn{background:var(--red);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-size:.82rem;cursor:pointer}
+button.ghost{background:transparent;color:var(--red);border:1px solid var(--red)}button:disabled{opacity:.4;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.slots button{background:var(--bg);color:var(--ink);border:1px solid #8884}.slots button.sel{background:var(--red);color:#fff}
+select{width:100%;padding:9px;border-radius:9px;margin-bottom:10px;background:var(--bg);color:var(--ink);border:1px solid #8884}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;border-top:1px solid #8883}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:14px 4px}nav button.on{color:var(--red);font-weight:700;border-top:3px solid var(--red)}
+.view{display:none}.view.on{display:block}
+.vstat{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:.85rem;display:none}
+.vstat.info{display:block;background:#e3f0ff;color:#0b4a8f}.vstat.ok{display:block;background:#d6f5e3;color:var(--ok)}
+.vstat.err{display:block;background:#fde0e4;color:var(--bad)}.vstat.warn{display:block;background:#fff0cc;color:var(--warn)}
+input[type=tel]{width:100%;padding:10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid #8884;font:inherit;margin:4px 0 8px}
+textarea{width:100%;padding:10px;border-radius:9px;background:var(--bg);color:var(--ink);border:1px solid #8884;font:inherit;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#mic.rec{background:#c62828}
+.adv{border-left:4px solid var(--red)}.muted{color:var(--mute);font-size:.82rem}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:1.5rem">🛡️</div>
+  <h1>MediPass <small>LPU Cavite ClearPass · Student Portal</small></h1>
+  <button class="pill" id="role" style="border:0;color:#fff">Student</button><span id="net" class="pill">Online</span>
+</header>
+<div id="banner">⚠️ You are offline. The app still works with your saved data, but live campus advisory data can't be retrieved.</div>
+<main>
+ <section id="gate" class="card" style="display:none;text-align:center;margin-top:30px">
+  <h2>Log in to MediPass</h2>
+  <p class="muted">Sign in with your campus account to upload documents, track your clearance and book a clinic slot.</p>
+  <div id="gateMsg" class="vstat" role="alert"></div>
+  <button id="login" type="button" style="margin-top:12px">Log in</button>
+ </section>
+ <section id="dash" class="view on">
+  <div class="card"><h2>Clearance progress</h2>
+   <div class="steps" id="steps"></div></div>
+  <div class="stats">
+   <div class="stat"><b id="sSub">0/5</b>Submitted</div>
+   <div class="stat"><b id="sApp">0</b>Approved</div>
+   <div class="stat"><b id="sBook">—</b>Booking</div>
+  </div>
+  <div class="card adv" style="margin-top:12px"><h2>🌡️ Live campus health advisory</h2>
+   <div id="adv" class="muted">Loading…</div>
+   <button class="ghost" id="refresh" style="margin-top:10px">Refresh</button></div>
+ <div class="card"><h2>📝 Health notes for the clinic</h2>
+  <p class="muted">Describe symptoms, allergies or medications. Tap the mic to speak, then edit the text before saving. You can also just type.</p>
+  <textarea id="note" rows="4" maxlength="1000" autocomplete="off" placeholder="Type here or use the voice button…"></textarea>
+  <div class="row"><button id="mic" type="button" aria-describedby="micnote">🎤 Speak</button><button id="saveNote" type="button">Save note</button><button class="ghost" id="clearNote" type="button">Clear</button></div>
+  <p id="micnote" class="muted" style="font-size:.75rem;margin:8px 0 0">The microphone is requested only when you tap Speak. Audio is handled by your browser's speech service and is never stored by MediPass.</p>
+  <div id="vstat" class="vstat" role="status" aria-live="polite"></div>
+  <div id="saved" class="muted" style="margin-top:10px"></div></div>
+ <div class="card"><h2>🔒 Privacy</h2>
+  <p class="muted">MediPass keeps your notes and document list only on this device. Your notes, bookings and document list are kept in this browser. If you log in, Auth0 handles your password (MediPass never sees it) and the MediPass server keeps only your account ID, email, document names and review results so clinic staff can review them; uploaded files are not stored. No student number or location is collected. Network requests: public weather data, and, only when you upload a document, the file (and your email address if you opted in) is sent over HTTPS to the MediPass verification service, which uses the OCR.space API to read it and the Brevo API to email you. The service does not store your files.</p>
+  <button class="ghost" id="wipe" type="button">Delete all my data</button></div>
+ </section>
+
+ <section id="docs" class="view">
+  <div class="card"><h2>Required documents</h2><div id="docList"></div>
+   <p class="muted">PDF/JPG, max 5MB. Each upload is read automatically (OCR.space API): clear documents are accepted or rejected right away and unclear ones go to clinic staff. File names are stored on this device for the demo.</p>
+   <div id="dmsg" class="vstat" role="status" aria-live="polite"></div>
+   <button class="ghost" id="syncDocs" type="button" style="display:none;margin-top:10px">Check for updates</button>
+   </div>
+  <div class="card"><h2>📧 Email updates (optional)</h2>
+   <p class="muted">We email you through Brevo when a document is accepted, rejected or waiting for staff review. Your email address stays on this device and is sent only with a document check.</p>
+   <label for="phone" class="muted">Email address</label>
+   <input id="phone" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com">
+   <label class="muted"><input type="checkbox" id="smsOpt"> Email me about my documents</label>
+   <div class="row"><button id="savePhone" type="button">Save email settings</button></div>
+   <div id="smsmsg" class="vstat" role="status" aria-live="polite"></div>
+  </div>
+  <input type="file" id="file" accept=".pdf,.jpg,.jpeg,image/jpeg,application/pdf" hidden>
+ </section>
+
+ <section id="admin" class="view"><div class="card"><h2>🩺 Clinic admin: document review</h2><div id="adminList"></div></div></section>
+ <section id="book" class="view">
+  <div class="card"><h2>Book a clinic slot</h2><div id="bookBody"></div></div>
+ </section>
+</main>
+<nav>
+ <button data-v="dash" class="on">🏠 Dashboard</button>
+ <button data-v="docs">📄 Documents</button>
+ <button data-v="book">📅 Book slot</button>
+ <button data-v="admin" id="adminTab" style="display:none">🩺 Review</button>
+</nav>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
